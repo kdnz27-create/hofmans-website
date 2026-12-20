@@ -42,7 +42,7 @@ footer .wm{color:#fff;font-size:24px}footer .wm i{background:#8a8e94}footer .wm 
 nav{display:flex;gap:22px;flex-wrap:wrap}
 nav a{text-decoration:none;font-weight:500;font-size:15px}
 nav a:hover{text-decoration:underline}
-@media(max-width:1020px){nav{display:none}}
+@media(max-width:1180px){nav{display:none}}nav a{white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:8px;background:var(--brand);color:#fff;font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer;white-space:nowrap}
 .btn:hover{background:var(--brandh)}
 .btn.alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
@@ -134,10 +134,13 @@ footer ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
   <a class="btn" href="/#offerte"><span>Gratis <span class="lg">meterkast</span>check</span></a>
  </div>
 </header>
-<main class="band"><div class="wrap" style="max-width:760px">
-<h1>Bedankt, we hebben je aanvraag ontvangen</h1>
-<p class="lead">We bekijken je gegevens en foto's en mailen je zo snel mogelijk eerlijk advies. Heb je nog iets toe te voegen? Mail gerust naar <a href="mailto:info@elektricien-hofmans.com">info@elektricien-hofmans.com</a>.</p>
-<p><a class="btn" href="/">Terug naar de homepage</a></p>
+<main class="band" style="background:var(--warm)"><div class="wrap" style="max-width:640px">
+<div style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,34px)">
+<h2 style="font-size:32px">Bedankt voor je aanvraag</h2>
+<p>We hebben je gegevens en foto's ontvangen. We bekijken ze en mailen je zo snel mogelijk eerlijk advies.</p>
+<p class="small" style="margin-bottom:20px">Nog iets toevoegen? Mail naar <a href="mailto:info@elektricien-hofmans.com">info@elektricien-hofmans.com</a>.</p>
+<a class="btn" href="/">Terug naar de homepage</a>
+</div>
 </div></main>
 <footer class="band">
  <div class="wrap">

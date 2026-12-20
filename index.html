@@ -46,7 +46,7 @@ footer .wm{color:#fff;font-size:24px}footer .wm i{background:#8a8e94}footer .wm 
 nav{display:flex;gap:22px;flex-wrap:wrap}
 nav a{text-decoration:none;font-weight:500;font-size:15px}
 nav a:hover{text-decoration:underline}
-@media(max-width:1020px){nav{display:none}}
+@media(max-width:1180px){nav{display:none}}nav a{white-space:nowrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:8px;background:var(--brand);color:#fff;font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer;white-space:nowrap}
 .btn:hover{background:var(--brandh)}
 .btn.alt{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
@@ -384,12 +384,21 @@ document.getElementById('faq').innerHTML=[
  ['Zijn jullie installateurs gecertificeerd?','Ja. Al onze installateurs zijn NEN 3140 VP-gecertificeerd: vakbekwaam persoon voor veilig werken aan elektrische installaties. We werken volgens NEN 1010.'],
  ['Wat valt onder de garantie?','Wij staan garant voor ons werk en de materialen die wij plaatsen.']
 ].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
-const big=(inp)=>[...inp.files].reduce((n,x)=>n+x.size,0)>9.5e6;
-const hook=(f,ok,check,msg)=>f.addEventListener('submit',e=>{
- ok.style.display='block';
- if(!check()){e.preventDefault();ok.textContent=msg;return}
- if(big(f.attachment)){e.preventDefault();ok.textContent='Je foto\'s zijn samen groter dan 10 MB. Stuur er minder of kleinere mee.';return}
- ok.textContent='Bezig met versturen...';f.querySelector('button').disabled=true;
+const shrink=file=>new Promise(res=>{
+ if(!/^image\/(jpeg|png|webp|heic|heif)/.test(file.type)||file.size<400e3)return res(file);
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  URL.revokeObjectURL(url);c.toBlob(bl=>res(bl&&bl.size<file.size?new File([bl],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file),'image/jpeg',.8)};
+ img.onerror=()=>{URL.revokeObjectURL(url);res(file)};img.src=url;
+});
+const hook=(f,ok,check,msg)=>f.addEventListener('submit',async e=>{
+ e.preventDefault();ok.style.display='block';
+ if(!check()){ok.textContent=msg;return}
+ const btn=f.querySelector('button[type=submit]');btn.disabled=true;ok.textContent='Bezig met versturen...';
+ try{const inp=f.attachment;if(inp.files.length&&window.DataTransfer){const dt=new DataTransfer();for(const x of await Promise.all([...inp.files].map(shrink)))dt.items.add(x);inp.files=dt.files}}catch(_){}
+ if([...f.attachment.files].reduce((n,x)=>n+x.size,0)>9.5e6){btn.disabled=false;ok.textContent='Je foto\'s zijn samen groter dan 10 MB. Stuur er minder mee.';return}
+ f.submit();
 });
 const mailok=v=>/^\S+@\S+\.\S+$/.test(v.trim());
 const f=document.getElementById('offerte'),z=document.getElementById('zform');
