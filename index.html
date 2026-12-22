@@ -112,6 +112,7 @@ input[type=file]{padding:9px}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .thumbs button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:0;background:#1d1f22cc;color:#fff;font-size:16px;line-height:1;cursor:pointer}
 .thumbs small{align-self:center;font-size:14px;color:var(--mute)}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;vertical-align:-3px;margin-right:9px;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 fieldset{border:0;padding:0;margin:0}
 legend{font-weight:500;font-size:15px;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -389,6 +390,9 @@ document.getElementById('faq').innerHTML=[
  ['Zijn jullie installateurs gecertificeerd?','Ja. Al onze installateurs zijn NEN 3140 VP-gecertificeerd: vakbekwaam persoon voor veilig werken aan elektrische installaties. We werken volgens NEN 1010.'],
  ['Wat valt onder de garantie?','Wij staan garant voor ons werk en de materialen die wij plaatsen.']
 ].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+const busy=ok=>{clearTimeout(ok._t);const say=t=>ok.innerHTML='<span class="spin"></span>'+t;
+ say('Je aanvraag wordt verstuurd. Dit kan tot 30 seconden duren. Sluit deze pagina niet.');
+ ok._t=setTimeout(()=>ok.querySelector('.spin')&&say('Nog even geduld, je aanvraag en foto\'s worden nog verstuurd. Je ziet zo een bevestiging.'),12000)};
 const shrink=file=>new Promise(res=>{
  if(!/^image\/(jpeg|png|webp|heic|heif)/.test(file.type)||file.size<250e3)return res(file);
  const url=URL.createObjectURL(file),img=new Image();
@@ -407,7 +411,7 @@ const hook=(f,ok,check,msg,inp,th)=>{
  f.addEventListener('submit',async e=>{
   e.preventDefault();ok.style.display='block';
   if(!check()){ok.textContent=msg;return}
-  const btn=f.querySelector('button[type=submit]');btn.disabled=true;ok.textContent='Bezig met versturen...';
+  const btn=f.querySelector('button[type=submit]');btn.disabled=true;busy(ok);
   const files=await Promise.all(list.map(x=>x.ready||shrink(x)));
   if(files.reduce((n,x)=>n+x.size,0)>9.5e6){btn.disabled=false;ok.textContent='Je foto\'s zijn samen te groot. Stuur er minder mee.';return}
   f.querySelectorAll('.sendfile').forEach(x=>x.remove());
